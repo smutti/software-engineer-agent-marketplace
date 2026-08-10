@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0",
+  "name": "agent-marketplace-template",
+  "displayName": "Agent Marketplace Template",
+  "owner": {
+    "name": "Simone Mutti",
+    "url": "https://github.com/smutti"
+  },
+  "plugins": [
+    {
+      "name": "example-capability",
+      "category": "Developer Tools",
+      "installation": "AVAILABLE",
+      "authentication": "ON_USE"
+    }
+  ]
+}

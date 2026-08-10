@@ -1,0 +1,4 @@
+interface:
+  display_name: "Example Workflow"
+  short_description: "Run a portable cross-agent workflow"
+  default_prompt: "Use $example-workflow to complete this example task."

@@ -1,0 +1,13 @@
+{
+  "name": "example-capability",
+  "version": "0.1.0",
+  "description": "A minimal cross-agent workflow packaged for Claude Code and Codex.",
+  "author": {
+    "name": "Simone Mutti",
+    "url": "https://github.com/smutti"
+  },
+  "homepage": "https://github.com/smutti/agent-marketplace-template",
+  "repository": "https://github.com/smutti/agent-marketplace-template",
+  "license": "MIT",
+  "keywords": ["agents", "claude-code", "codex", "marketplace-template"]
+}

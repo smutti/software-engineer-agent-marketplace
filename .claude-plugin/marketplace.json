@@ -1,0 +1,29 @@
+{
+  "name": "agent-marketplace-template",
+  "owner": {
+    "name": "Simone Mutti",
+    "url": "https://github.com/smutti"
+  },
+  "metadata": {
+    "description": "Agent Marketplace Template"
+  },
+  "plugins": [
+    {
+      "name": "example-capability",
+      "source": "./plugins/example-capability",
+      "description": "A minimal cross-agent workflow packaged for Claude Code and Codex.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Simone Mutti",
+        "url": "https://github.com/smutti"
+      },
+      "category": "Developer Tools",
+      "keywords": [
+        "agents",
+        "claude-code",
+        "codex",
+        "marketplace-template"
+      ]
+    }
+  ]
+}

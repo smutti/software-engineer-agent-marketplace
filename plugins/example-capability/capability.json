@@ -1,0 +1,29 @@
+{
+  "$schema": "../../schemas/capability.schema.json",
+  "schemaVersion": "1.0",
+  "id": "example-capability",
+  "version": "0.1.0",
+  "summary": "Run one focused workflow and return a result with explicit evidence.",
+  "artifacts": {
+    "skills": [
+      "./skills/example-workflow"
+    ]
+  },
+  "compatibility": {
+    "claudeCode": "validate before release",
+    "codex": "validate before release"
+  },
+  "permissions": {
+    "read": [
+      "user-provided task context"
+    ],
+    "write": [],
+    "confirmationRequired": [
+      "any external or irreversible action added by a specialization"
+    ]
+  },
+  "provenance": {
+    "source": "git repository",
+    "release": "immutable git tag"
+  }
+}
