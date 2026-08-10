@@ -1,17 +1,17 @@
 {
-  "name": "agent-marketplace-template",
+  "name": "software-engineer-agent-marketplace",
   "owner": {
     "name": "Simone Mutti",
     "url": "https://github.com/smutti"
   },
   "metadata": {
-    "description": "Agent Marketplace Template"
+    "description": "Software Engineer Agent Marketplace"
   },
   "plugins": [
     {
-      "name": "example-capability",
-      "source": "./plugins/example-capability",
-      "description": "A minimal cross-agent workflow packaged for Claude Code and Codex.",
+      "name": "software-engineer-workbench",
+      "source": "./plugins/software-engineer-workbench",
+      "description": "Analyze tickets, review GitHub or Bitbucket pull requests, and implement verified code changes.",
       "version": "0.1.0",
       "author": {
         "name": "Simone Mutti",
@@ -19,10 +19,11 @@
       },
       "category": "Developer Tools",
       "keywords": [
-        "agents",
-        "claude-code",
-        "codex",
-        "marketplace-template"
+        "software-engineering",
+        "github",
+        "bitbucket",
+        "pull-request-review",
+        "tickets"
       ]
     }
   ]

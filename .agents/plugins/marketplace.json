@@ -1,14 +1,14 @@
 {
-  "name": "agent-marketplace-template",
+  "name": "software-engineer-agent-marketplace",
   "interface": {
-    "displayName": "Agent Marketplace Template"
+    "displayName": "Software Engineer Agent Marketplace"
   },
   "plugins": [
     {
-      "name": "example-capability",
+      "name": "software-engineer-workbench",
       "source": {
         "source": "local",
-        "path": "./plugins/example-capability"
+        "path": "./plugins/software-engineer-workbench"
       },
       "policy": {
         "installation": "AVAILABLE",

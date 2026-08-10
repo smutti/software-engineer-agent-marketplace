@@ -1,0 +1,34 @@
+{
+  "name": "software-engineer-workbench",
+  "version": "0.1.0",
+  "description": "Analyze tickets, review GitHub or Bitbucket pull requests, and implement verified code changes.",
+  "author": {
+    "name": "Simone Mutti",
+    "url": "https://github.com/smutti"
+  },
+  "homepage": "https://github.com/smutti/software-engineer-agent-marketplace",
+  "repository": "https://github.com/smutti/software-engineer-agent-marketplace",
+  "license": "MIT",
+  "keywords": [
+    "software-engineering",
+    "github",
+    "bitbucket",
+    "pull-request-review",
+    "tickets"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Software Engineer Workbench",
+    "shortDescription": "Ticket analysis, PR review, coding, and tests",
+    "longDescription": "Coordinates evidence-backed engineering work across GitHub, Bitbucket Cloud, issue trackers, and local repositories.",
+    "developerName": "Simone Mutti",
+    "category": "Developer Tools",
+    "capabilities": ["Read", "Local Write", "Process"],
+    "websiteURL": "https://github.com/smutti/software-engineer-agent-marketplace",
+    "defaultPrompt": [
+      "Analyze this ticket and prepare an implementation brief.",
+      "Review this pull request without posting comments.",
+      "Implement this ticket locally and run tests."
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Implement Engineering Ticket"
+  short_description: "Implement tickets with tests and evidence"
+  default_prompt: "Use $implement-engineering-ticket to implement this ticket and verify the result."

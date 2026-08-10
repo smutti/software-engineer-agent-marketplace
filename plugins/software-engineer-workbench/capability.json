@@ -1,0 +1,45 @@
+{
+  "$schema": "../../schemas/capability.schema.json",
+  "schemaVersion": "1.0",
+  "id": "software-engineer-workbench",
+  "version": "0.1.0",
+  "summary": "Move from engineering ticket to reviewed local implementation across GitHub and Bitbucket Cloud.",
+  "artifacts": {
+    "skills": [
+      "./skills/run-engineering-workflow",
+      "./skills/analyze-engineering-ticket",
+      "./skills/review-pull-request",
+      "./skills/implement-engineering-ticket"
+    ]
+  },
+  "compatibility": {
+    "claudeCode": "skills-only portable core with Claude plugin adapter",
+    "codex": "skills-only portable core with Codex plugin adapter"
+  },
+  "connections": {
+    "github": "authenticated connector or GitHub CLI",
+    "bitbucketCloud": "authenticated connector or allowlisted REST API GET endpoints",
+    "tickets": "authenticated tracker connector or user-supplied content"
+  },
+  "permissions": {
+    "read": [
+      "engineering ticket fields and comments",
+      "repository instructions and source code",
+      "pull-request metadata, discussions, diffs, and checks",
+      "local test and build output"
+    ],
+    "write": [
+      "local working tree only after an explicit implementation request"
+    ],
+    "confirmationRequired": [
+      "comment, approve, or request changes on a pull request",
+      "assign or transition a ticket",
+      "commit, push, or open a pull request",
+      "merge, deploy, delete, or change production state"
+    ]
+  },
+  "provenance": {
+    "source": "git repository",
+    "release": "versioned git tag pinned to a commit SHA"
+  }
+}

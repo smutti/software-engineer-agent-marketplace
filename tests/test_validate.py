@@ -26,9 +26,9 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(resolve_inside(ROOT, "plugins").name, "plugins")
 
     def test_skill_frontmatter(self) -> None:
-        skill = ROOT / "plugins/example-capability/skills/example-workflow/SKILL.md"
+        skill = next(ROOT.glob("plugins/*/skills/*/SKILL.md"))
         metadata = parse_frontmatter(skill)
-        self.assertEqual(metadata["name"], "example-workflow")
+        self.assertEqual(metadata["name"], skill.parent.name)
         self.assertTrue(metadata["description"])
 
 

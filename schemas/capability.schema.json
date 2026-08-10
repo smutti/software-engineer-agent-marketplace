@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/smutti/agent-marketplace-template/blob/main/schemas/capability.schema.json",
+  "$id": "https://github.com/smutti/software-engineer-agent-marketplace/blob/main/schemas/capability.schema.json",
   "title": "Agent capability contract",
   "type": "object",
   "required": [

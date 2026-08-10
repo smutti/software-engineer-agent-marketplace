@@ -1,0 +1,19 @@
+{
+  "name": "software-engineer-workbench",
+  "version": "0.1.0",
+  "description": "Analyze tickets, review GitHub or Bitbucket pull requests, and implement verified code changes.",
+  "author": {
+    "name": "Simone Mutti",
+    "url": "https://github.com/smutti"
+  },
+  "homepage": "https://github.com/smutti/software-engineer-agent-marketplace",
+  "repository": "https://github.com/smutti/software-engineer-agent-marketplace",
+  "license": "MIT",
+  "keywords": [
+    "software-engineering",
+    "github",
+    "bitbucket",
+    "pull-request-review",
+    "tickets"
+  ]
+}

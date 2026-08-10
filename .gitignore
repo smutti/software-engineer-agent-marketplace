@@ -4,4 +4,7 @@ __pycache__/
 .idea/
 .vscode/
 .venv/
+.env
+.env.*
+!.env.example
 dist/

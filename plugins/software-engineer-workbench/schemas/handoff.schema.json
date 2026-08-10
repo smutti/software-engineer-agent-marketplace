@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "software-engineer-workbench/handoff-v1",
+  "title": "Software engineer workbench handoff",
+  "type": "object",
+  "required": [
+    "schema",
+    "stage",
+    "status",
+    "capturedAt",
+    "authorization",
+    "requirements",
+    "evidence",
+    "validation",
+    "risks",
+    "openQuestions"
+  ],
+  "properties": {
+    "schema": { "const": "software-engineer-workbench/handoff-v1" },
+    "stage": { "enum": ["analysis", "implementation", "review"] },
+    "status": { "enum": ["complete", "partial", "blocked"] },
+    "capturedAt": { "type": "string", "format": "date-time" },
+    "authorization": {
+      "type": "object",
+      "required": ["localEdits", "externalWrites"],
+      "properties": {
+        "localEdits": { "type": "boolean" },
+        "externalWrites": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "workItem": { "type": ["object", "null"] },
+    "repository": { "type": ["object", "null"] },
+    "requirements": { "type": "array" },
+    "evidence": { "type": "array" },
+    "findings": { "type": "array" },
+    "changes": { "type": "array" },
+    "validation": { "type": "array" },
+    "risks": { "type": "array" },
+    "openQuestions": { "type": "array" },
+    "next": { "type": ["object", "null"] }
+  }
+}
