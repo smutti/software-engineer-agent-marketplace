@@ -1,0 +1,30 @@
+{
+  "name": "software-engineer-agent-marketplace",
+  "owner": {
+    "name": "Simone Mutti",
+    "url": "https://github.com/smutti"
+  },
+  "metadata": {
+    "description": "Software Engineer Agent Marketplace"
+  },
+  "plugins": [
+    {
+      "name": "software-engineer-workbench",
+      "source": "./plugins/software-engineer-workbench",
+      "description": "Run gated ticket analysis, GitHub or Bitbucket review, and verified local implementation.",
+      "version": "0.2.0",
+      "author": {
+        "name": "Simone Mutti",
+        "url": "https://github.com/smutti"
+      },
+      "category": "Developer Tools",
+      "keywords": [
+        "software-engineering",
+        "github",
+        "bitbucket",
+        "pull-request-review",
+        "tickets"
+      ]
+    }
+  ]
+}

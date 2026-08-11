@@ -1,0 +1,20 @@
+{
+  "name": "software-engineer-agent-marketplace",
+  "interface": {
+    "displayName": "Software Engineer Agent Marketplace"
+  },
+  "plugins": [
+    {
+      "name": "software-engineer-workbench",
+      "source": {
+        "source": "local",
+        "path": "./plugins/software-engineer-workbench"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

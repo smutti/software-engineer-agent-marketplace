@@ -1,0 +1,4 @@
+interface:
+  display_name: "Run Engineering Workflow"
+  short_description: "Coordinate gated engineering workflows"
+  default_prompt: "Use $run-engineering-workflow to run this request through scoped stages, evidence gates, bounded review feedback, and a validated handoff."

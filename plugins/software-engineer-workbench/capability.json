@@ -1,0 +1,47 @@
+{
+  "$schema": "../../schemas/capability.schema.json",
+  "schemaVersion": "1.0",
+  "id": "software-engineer-workbench",
+  "version": "0.2.0",
+  "summary": "Run a gated engineering workflow from ticket evidence to reviewed local implementation across GitHub and Bitbucket Cloud.",
+  "artifacts": {
+    "skills": [
+      "./skills/run-engineering-workflow",
+      "./skills/analyze-engineering-ticket",
+      "./skills/review-pull-request",
+      "./skills/implement-engineering-ticket"
+    ],
+    "workflow": "./workflow.json"
+  },
+  "compatibility": {
+    "claudeCode": "skills-only portable core with Claude plugin adapter",
+    "codex": "skills-only portable core with Codex plugin adapter"
+  },
+  "connections": {
+    "github": "authenticated connector or GitHub CLI",
+    "bitbucketCloud": "authenticated connector or allowlisted REST API GET endpoints",
+    "tickets": "authenticated tracker connector or user-supplied content"
+  },
+  "permissions": {
+    "read": [
+      "engineering ticket fields, comments, history, attachments, and linked specifications",
+      "repository instructions, source code, history, attributes, branch, working-tree state, and index state",
+      "selected non-secret repository and Git configuration needed to verify toolchain, filter, hook, signing, and fsmonitor safety",
+      "pull-request metadata, discussions, diffs, and checks",
+      "local toolchain metadata plus test and build output"
+    ],
+    "write": [
+      "scoped local working-tree files after an explicit implementation request",
+      "scoped local Git index entries and a commit object after an explicit commit request",
+      "one private ephemeral directory used only as an empty Git hooks path during an explicitly requested local commit, removed immediately afterward",
+      "one private ephemeral review cache tree used only for revision-pinned public HTTPS Git objects, removed immediately afterward"
+    ],
+    "confirmationRequired": [
+      "create a local git commit"
+    ]
+  },
+  "provenance": {
+    "source": "git repository",
+    "release": "release candidates are branch commits; published versions use immutable git tags"
+  }
+}

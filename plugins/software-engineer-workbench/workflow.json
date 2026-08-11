@@ -1,0 +1,81 @@
+{
+  "$schema": "../../schemas/workflow.schema.json",
+  "schemaVersion": "1.0",
+  "id": "run-engineering-workflow",
+  "stages": [
+    {
+      "id": "resolve-context",
+      "purpose": "Resolve the requested outcome, authorization, work item, repository, tracker, and code host independently.",
+      "produces": ["provider and repository snapshot"],
+      "gate": "Canonical targets, mutable revision identities, requested scope, and allowed effects are explicit and unambiguous."
+    },
+    {
+      "id": "analyze-ticket",
+      "purpose": "Turn ticket evidence and relevant repository context into stable requirements and a bounded implementation brief.",
+      "produces": ["ticket brief"],
+      "gate": "Every material requirement is explicit, evidence-backed, or recorded as an open decision; blocking ambiguity keeps the workflow non-complete."
+    },
+    {
+      "id": "implement",
+      "purpose": "Produce the smallest authorized local change, or record that implementation is outside the requested scope.",
+      "produces": ["implementation disposition"],
+      "gate": "Any local edit is allowlisted, maps to a requirement or selected finding, preserves unrelated work, and records complete baseline/result identities."
+    },
+    {
+      "id": "verify",
+      "purpose": "Collect proportionate evidence for the requested analysis or implementation outcome.",
+      "produces": ["validation evidence"],
+      "gate": "Every check required by the requested scope passed; failed, skipped, or unavailable required checks keep the workflow non-complete and are recorded."
+    },
+    {
+      "id": "review",
+      "purpose": "Independently challenge correctness, safety, compatibility, and requirement coverage against a stable revision snapshot.",
+      "produces": ["review disposition"],
+      "gate": "The reviewed base and head identities, immutable repository, and PR subject are stable; every hosted review surface is complete; and no confirmed blocking finding remains unresolved."
+    },
+    {
+      "id": "capture-learning",
+      "purpose": "Return durable, evidence-backed engineering guidance separately from task-specific details without persisting it automatically.",
+      "produces": ["learning record"],
+      "gate": "The response records evidence-backed reusable guidance or explicitly states that none was found; no file or external system is written."
+    },
+    {
+      "id": "handoff",
+      "purpose": "Make the result resumable without broadening authority or losing mutable-input identities.",
+      "produces": ["structured engineering handoff"],
+      "gate": "Portable outcome fields, domain evidence, authorization, risks, and the smallest next action are recorded."
+    }
+  ],
+  "feedbackLoops": [
+    {
+      "from": "review",
+      "to": "implement",
+      "when": "A confirmed blocking finding has a scoped local remediation that the user authorized.",
+      "limit": 2
+    }
+  ],
+  "handoff": {
+    "format": "json",
+    "statusValues": ["complete", "partial", "blocked"],
+    "requiredFields": [
+      "schema",
+      "runId",
+      "stage",
+      "status",
+      "capturedAt",
+      "outcome",
+      "artifacts",
+      "stageResults",
+      "learning",
+      "authorization",
+      "requirements",
+      "evidence",
+      "decisions",
+      "validation",
+      "risks",
+      "openQuestions",
+      "loopState",
+      "nextAction"
+    ]
+  }
+}

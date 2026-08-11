@@ -1,0 +1,19 @@
+{
+  "name": "software-engineer-workbench",
+  "version": "0.2.0",
+  "description": "Run gated ticket analysis, GitHub or Bitbucket review, and verified local implementation.",
+  "author": {
+    "name": "Simone Mutti",
+    "url": "https://github.com/smutti"
+  },
+  "homepage": "https://github.com/smutti/software-engineer-agent-marketplace",
+  "repository": "https://github.com/smutti/software-engineer-agent-marketplace",
+  "license": "MIT",
+  "keywords": [
+    "software-engineering",
+    "github",
+    "bitbucket",
+    "pull-request-review",
+    "tickets"
+  ]
+}
