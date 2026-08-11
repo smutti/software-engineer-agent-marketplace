@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:software-engineer-agent-marketplace:schema:workflow:1.0",
+  "title": "Agent workflow contract",
+  "type": "object",
+  "required": ["schemaVersion", "id", "stages", "feedbackLoops", "handoff"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": "1.0" },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "stages": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["id", "purpose", "produces", "gate"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+          "purpose": { "type": "string", "minLength": 1 },
+          "produces": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "gate": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "feedbackLoops": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "to", "when", "limit"],
+        "properties": {
+          "from": { "type": "string" },
+          "to": { "type": "string" },
+          "when": { "type": "string", "minLength": 1 },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 10 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "handoff": {
+      "type": "object",
+      "required": ["format", "statusValues", "requiredFields"],
+      "properties": {
+        "format": { "enum": ["json", "markdown"] },
+        "statusValues": {
+          "type": "array",
+          "minItems": 3,
+          "uniqueItems": true,
+          "items": { "enum": ["complete", "partial", "blocked"] },
+          "allOf": [
+            { "contains": { "const": "complete" } },
+            { "contains": { "const": "partial" } },
+            { "contains": { "const": "blocked" } }
+          ]
+        },
+        "requiredFields": {
+          "type": "array",
+          "minItems": 7,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 },
+          "allOf": [
+            { "contains": { "const": "status" } },
+            { "contains": { "const": "outcome" } },
+            { "contains": { "const": "artifacts" } },
+            { "contains": { "const": "evidence" } },
+            { "contains": { "const": "decisions" } },
+            { "contains": { "const": "risks" } },
+            { "contains": { "const": "nextAction" } }
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

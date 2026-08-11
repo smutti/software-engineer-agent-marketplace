@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/smutti/software-engineer-agent-marketplace/blob/main/schemas/capability.schema.json",
+  "$id": "urn:software-engineer-agent-marketplace:schema:capability:1.0",
   "title": "Agent capability contract",
   "type": "object",
   "required": [
@@ -19,13 +19,14 @@
     "summary": { "type": "string", "minLength": 1 },
     "artifacts": {
       "type": "object",
-      "required": ["skills"],
+      "required": ["skills", "workflow"],
       "properties": {
         "skills": {
           "type": "array",
           "minItems": 1,
           "items": { "type": "string" }
-        }
+        },
+        "workflow": { "type": "string", "minLength": 1 }
       }
     },
     "permissions": {

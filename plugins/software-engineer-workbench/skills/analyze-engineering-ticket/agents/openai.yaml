@@ -1,4 +1,4 @@
 interface:
   display_name: "Analyze Engineering Ticket"
-  short_description: "Turn a ticket into an actionable brief"
-  default_prompt: "Use $analyze-engineering-ticket to turn this ticket into an implementation brief."
+  short_description: "Turn tickets into typed engineering briefs"
+  default_prompt: "Use $analyze-engineering-ticket to produce typed requirements, readiness, evidence, and a validated read-only handoff."

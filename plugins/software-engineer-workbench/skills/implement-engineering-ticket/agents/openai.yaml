@@ -1,4 +1,4 @@
 interface:
   display_name: "Implement Engineering Ticket"
-  short_description: "Implement tickets with tests and evidence"
-  default_prompt: "Use $implement-engineering-ticket to implement this ticket and verify the result."
+  short_description: "Implement scoped tickets with verified gates"
+  default_prompt: "Use $implement-engineering-ticket to make only authorized local changes, run required checks, and return a validated handoff."

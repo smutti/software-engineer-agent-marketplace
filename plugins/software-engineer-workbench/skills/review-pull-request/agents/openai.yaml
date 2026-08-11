@@ -1,4 +1,4 @@
 interface:
   display_name: "Review Pull Request"
-  short_description: "Review GitHub or Bitbucket pull requests"
-  default_prompt: "Use $review-pull-request to review this pull request."
+  short_description: "Review GitHub and Bitbucket pull requests"
+  default_prompt: "Use $review-pull-request to review this pull request from a complete, stable provider snapshot without posting comments."

@@ -21,5 +21,5 @@ Each finding must include:
 1. severity and confidence;
 2. observable impact;
 3. the condition that triggers it;
-4. head SHA plus the narrowest relevant `path:line` evidence;
+4. complete head commit hash plus the narrowest relevant `path:line` evidence;
 5. remediation direction, without requiring an unrelated refactor.

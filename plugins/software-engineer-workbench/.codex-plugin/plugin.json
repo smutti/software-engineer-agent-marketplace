@@ -1,7 +1,7 @@
 {
   "name": "software-engineer-workbench",
-  "version": "0.1.0",
-  "description": "Analyze tickets, review GitHub or Bitbucket pull requests, and implement verified code changes.",
+  "version": "0.2.0",
+  "description": "Run gated ticket analysis, GitHub or Bitbucket review, and verified local implementation.",
   "author": {
     "name": "Simone Mutti",
     "url": "https://github.com/smutti"
@@ -20,7 +20,7 @@
   "interface": {
     "displayName": "Software Engineer Workbench",
     "shortDescription": "Ticket analysis, PR review, coding, and tests",
-    "longDescription": "Coordinates evidence-backed engineering work across GitHub, Bitbucket Cloud, issue trackers, and local repositories.",
+    "longDescription": "Coordinates evidence-backed engineering work through explicit stage gates, bounded remediation, and a resumable handoff across GitHub, Bitbucket Cloud, issue trackers, and local repositories.",
     "developerName": "Simone Mutti",
     "category": "Developer Tools",
     "capabilities": ["Read", "Local Write", "Process"],

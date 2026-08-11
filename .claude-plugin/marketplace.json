@@ -11,8 +11,8 @@
     {
       "name": "software-engineer-workbench",
       "source": "./plugins/software-engineer-workbench",
-      "description": "Analyze tickets, review GitHub or Bitbucket pull requests, and implement verified code changes.",
-      "version": "0.1.0",
+      "description": "Run gated ticket analysis, GitHub or Bitbucket review, and verified local implementation.",
+      "version": "0.2.0",
       "author": {
         "name": "Simone Mutti",
         "url": "https://github.com/smutti"

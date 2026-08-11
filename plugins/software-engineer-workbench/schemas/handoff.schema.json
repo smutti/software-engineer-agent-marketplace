@@ -1,42 +1,1281 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "software-engineer-workbench/handoff-v1",
+  "$id": "software-engineer-workbench/handoff-v2",
   "title": "Software engineer workbench handoff",
   "type": "object",
   "required": [
     "schema",
+    "runId",
     "stage",
     "status",
     "capturedAt",
+    "outcome",
+    "artifacts",
+    "stageResults",
+    "learning",
     "authorization",
     "requirements",
     "evidence",
+    "decisions",
     "validation",
     "risks",
-    "openQuestions"
+    "openQuestions",
+    "loopState",
+    "nextAction"
   ],
   "properties": {
-    "schema": { "const": "software-engineer-workbench/handoff-v1" },
-    "stage": { "enum": ["analysis", "implementation", "review"] },
+    "schema": { "const": "software-engineer-workbench/handoff-v2" },
+    "runId": {
+      "type": "string",
+      "pattern": "^(?:[0-9A-Fa-f]{8}-(?:[0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}|\\{[0-9A-Fa-f]{8}-(?:[0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}\\})$"
+    },
+    "stage": { "enum": ["analysis", "implementation", "review", "workflow"] },
     "status": { "enum": ["complete", "partial", "blocked"] },
     "capturedAt": { "type": "string", "format": "date-time" },
+    "outcome": { "type": "string", "minLength": 1 },
+    "artifacts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/reference" }
+    },
+    "stageResults": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/stageResult" }
+    },
+    "learning": {
+      "type": "object",
+      "required": ["status", "records"],
+      "properties": {
+        "status": { "enum": ["not-evaluated", "none", "captured"] },
+        "records": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/reference" }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "status": { "const": "captured" } },
+            "required": ["status"]
+          },
+          "then": { "properties": { "records": { "minItems": 1 } } },
+          "else": { "properties": { "records": { "maxItems": 0 } } }
+        }
+      ],
+      "additionalProperties": false
+    },
     "authorization": {
       "type": "object",
-      "required": ["localEdits", "externalWrites"],
+      "required": [
+        "localEdits",
+        "localEditScope",
+        "localCommit",
+        "externalWrites",
+        "grantReference"
+      ],
       "properties": {
         "localEdits": { "type": "boolean" },
-        "externalWrites": { "type": "array", "items": { "type": "string" } }
-      }
+        "localEditScope": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!/)(?!.*//)(?!.*\/$)(?!.*(?:^|/)\\.\\.?(?:/|$))(?!\\*{1,2}$)[^\\\\:]+$"
+          },
+          "uniqueItems": true
+        },
+        "localCommit": { "type": "boolean" },
+        "externalWrites": {
+          "type": "array",
+          "maxItems": 0,
+          "items": { "type": "string" }
+        },
+        "grantReference": {
+          "anyOf": [
+            { "type": "string", "minLength": 1 },
+            { "type": "null" }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "anyOf": [
+              {
+                "properties": { "localEdits": { "const": true } },
+                "required": ["localEdits"]
+              },
+              {
+                "properties": { "localCommit": { "const": true } },
+                "required": ["localCommit"]
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "localEditScope": { "minItems": 1 },
+              "grantReference": { "type": "string", "minLength": 1 }
+            }
+          },
+          "else": {
+            "properties": { "localEditScope": { "maxItems": 0 } }
+          }
+        }
+      ],
+      "additionalProperties": false
     },
     "workItem": { "type": ["object", "null"] },
-    "repository": { "type": ["object", "null"] },
-    "requirements": { "type": "array" },
-    "evidence": { "type": "array" },
-    "findings": { "type": "array" },
-    "changes": { "type": "array" },
-    "validation": { "type": "array" },
-    "risks": { "type": "array" },
-    "openQuestions": { "type": "array" },
+    "repository": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["provider", "canonicalId", "observedAt"],
+          "properties": {
+            "provider": {
+              "enum": ["github", "bitbucket", "local", "other"]
+            },
+            "canonicalId": { "type": "string", "minLength": 1 },
+            "immutableId": {
+              "anyOf": [
+                { "type": "string", "minLength": 1 },
+                { "type": "null" }
+              ]
+            },
+            "uuid": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(?:[0-9A-Fa-f]{8}-(?:[0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}|\\{[0-9A-Fa-f]{8}-(?:[0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}\\})$"
+                },
+                { "type": "null" }
+              ]
+            },
+            "url": {
+              "anyOf": [
+                { "type": "string", "pattern": "^https://" },
+                { "type": "null" }
+              ]
+            },
+            "baseSha": {
+              "anyOf": [
+                { "type": "string", "pattern": "^(?:[0-9A-Fa-f]{40}|[0-9A-Fa-f]{64})$" },
+                { "type": "null" }
+              ]
+            },
+            "headSha": {
+              "anyOf": [
+                { "type": "string", "pattern": "^(?:[0-9A-Fa-f]{40}|[0-9A-Fa-f]{64})$" },
+                { "type": "null" }
+              ]
+            },
+            "observedAt": { "type": "string", "format": "date-time" }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": { "provider": { "const": "bitbucket" } },
+                "required": ["provider"]
+              },
+              "then": {
+                "required": ["uuid"],
+                "properties": { "uuid": { "type": "string" } }
+              }
+            }
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "readiness": {
+      "enum": ["ready", "needs-input", "not-applicable"]
+    },
+    "requirements": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/requirement" }
+    },
+    "evidence": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/reference" }
+    },
+    "reviewEvidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/reviewEvidence" }
+    },
+    "decisions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/reference" }
+    },
+    "findings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/finding" }
+    },
+    "changes": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/change" }
+    },
+    "reviewContext": {
+      "type": "object",
+      "required": [
+        "reviewer",
+        "independentFromImplementation",
+        "baseSha",
+        "headSha",
+        "surfaces",
+        "evidenceIds",
+        "subject"
+      ],
+      "properties": {
+        "reviewer": { "type": "string", "minLength": 1 },
+        "independentFromImplementation": { "const": true },
+        "baseSha": {
+          "type": "string",
+          "pattern": "^(?:[0-9A-Fa-f]{40}|[0-9A-Fa-f]{64})$"
+        },
+        "headSha": {
+          "type": "string",
+          "pattern": "^(?:[0-9A-Fa-f]{40}|[0-9A-Fa-f]{64})$"
+        },
+        "surfaces": {
+          "type": "object",
+          "required": ["diff", "commits", "discussions", "checks"],
+          "properties": {
+            "diff": { "enum": ["complete", "unavailable"] },
+            "commits": {
+              "enum": ["complete", "unavailable", "not-applicable"]
+            },
+            "discussions": {
+              "enum": ["complete", "unavailable", "not-applicable"]
+            },
+            "checks": {
+              "enum": ["complete", "unavailable", "not-applicable"]
+            }
+          },
+          "additionalProperties": false
+        },
+        "evidenceIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "subject": {
+          "type": "object",
+          "required": ["kind", "id", "url", "updatedAt"],
+          "properties": {
+            "kind": { "enum": ["pull-request", "local-diff"] },
+            "id": { "type": "string", "minLength": 1 },
+            "url": {
+              "anyOf": [
+                { "type": "string", "pattern": "^https://" },
+                { "type": "null" }
+              ]
+            },
+            "updatedAt": { "type": "string", "format": "date-time" }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": { "kind": { "const": "pull-request" } },
+                "required": ["kind"]
+              },
+              "then": { "properties": { "url": { "type": "string" } } },
+              "else": { "properties": { "url": { "type": "null" } } }
+            }
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "validation": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/validation" }
+    },
+    "risks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/blockingRecord" }
+    },
+    "openQuestions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/blockingRecord" }
+    },
+    "loopState": {
+      "type": "object",
+      "required": ["reviewToImplementAttempts"],
+      "properties": {
+        "reviewToImplementAttempts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        }
+      },
+      "additionalProperties": false
+    },
+    "nextAction": {
+      "anyOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "null" }
+      ]
+    },
     "next": { "type": ["object", "null"] }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "authorization": {
+            "properties": {
+              "localEdits": { "const": true }
+            },
+            "required": ["localEdits"]
+          }
+        },
+        "required": ["authorization"]
+      },
+      "then": {
+        "required": ["repository"],
+        "properties": { "repository": { "type": "object" } }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "authorization": {
+            "properties": {
+              "localCommit": { "const": true }
+            },
+            "required": ["localCommit"]
+          }
+        },
+        "required": ["authorization"]
+      },
+      "then": {
+        "required": ["repository"],
+        "properties": { "repository": { "type": "object" } }
+      }
+    },
+    {
+      "if": {
+        "properties": { "status": { "const": "complete" } },
+        "required": ["status"]
+      },
+      "then": {
+        "properties": {
+          "artifacts": { "minItems": 1 },
+          "evidence": { "minItems": 1 },
+          "risks": {
+            "not": {
+              "contains": {
+                "type": "object",
+                "properties": { "blocking": { "const": true } },
+                "required": ["blocking"]
+              }
+            }
+          },
+          "openQuestions": {
+            "not": {
+              "contains": {
+                "type": "object",
+                "properties": { "blocking": { "const": true } },
+                "required": ["blocking"]
+              }
+            }
+          },
+          "validation": {
+            "minItems": 1,
+            "not": {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "required": { "const": true },
+                  "status": {
+                    "enum": ["failed", "skipped", "unavailable", "not-applicable"]
+                  }
+                },
+                "required": ["required", "status"]
+              }
+            }
+          },
+          "findings": {
+            "not": {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "blocking": { "const": true },
+                  "resolved": { "const": false }
+                },
+                "required": ["blocking", "resolved"]
+              }
+            }
+          },
+          "stageResults": {
+            "not": {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "disposition": { "enum": ["partial", "blocked"] }
+                },
+                "required": ["disposition"]
+              }
+            },
+            "allOf": [
+              {
+                "not": {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "gateStatus": { "enum": ["failed", "unavailable"] }
+                    },
+                    "required": ["gateStatus"]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "nextAction": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "stage": { "const": "workflow" } },
+        "required": ["stage"]
+      },
+      "then": {
+        "properties": {
+          "stageResults": {
+            "minItems": 7,
+            "maxItems": 7,
+            "prefixItems": [
+              { "properties": { "id": { "const": "resolve-context" } } },
+              { "properties": { "id": { "const": "analyze-ticket" } } },
+              { "properties": { "id": { "const": "implement" } } },
+              { "properties": { "id": { "const": "verify" } } },
+              { "properties": { "id": { "const": "review" } } },
+              { "properties": { "id": { "const": "capture-learning" } } },
+              { "properties": { "id": { "const": "handoff" } } }
+            ],
+            "allOf": [
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": { "id": { "const": "resolve-context" } },
+                  "required": ["id"]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": { "id": { "const": "analyze-ticket" } },
+                  "required": ["id"]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": { "id": { "const": "implement" } },
+                  "required": ["id"]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": { "id": { "const": "verify" } },
+                  "required": ["id"]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": { "id": { "const": "review" } },
+                  "required": ["id"]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": { "id": { "const": "capture-learning" } },
+                  "required": ["id"]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": { "id": { "const": "handoff" } },
+                  "required": ["id"]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "stage": { "const": "workflow" },
+          "status": { "const": "complete" }
+        },
+        "required": ["stage", "status"]
+      },
+      "then": {
+        "properties": {
+          "learning": {
+            "properties": {
+              "status": { "enum": ["none", "captured"] }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "stage": { "const": "analysis" } },
+        "required": ["stage"]
+      },
+      "then": {
+        "required": ["readiness"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "stage": { "const": "analysis" },
+          "status": { "const": "complete" }
+        },
+        "required": ["stage", "status"]
+      },
+      "then": {
+        "properties": {
+          "requirements": { "minItems": 1 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "stage": { "const": "implementation" },
+          "status": { "const": "complete" }
+        },
+        "required": ["stage", "status"]
+      },
+      "then": {
+        "required": ["changes"],
+        "properties": {
+          "changes": { "minItems": 1 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "stage": { "const": "review" },
+          "status": { "const": "complete" }
+        },
+        "required": ["stage", "status"]
+      },
+      "then": {
+        "required": ["repository", "findings", "reviewContext"],
+        "properties": {
+          "stageResults": {
+            "contains": {
+              "type": "object",
+              "properties": {
+                "id": { "const": "review" },
+                "disposition": { "const": "complete" },
+                "gateStatus": { "const": "passed" }
+              },
+              "required": ["id", "disposition", "gateStatus"]
+            },
+            "minContains": 1,
+            "maxContains": 1
+          },
+          "findings": {
+            "not": {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "blocking": { "const": true },
+                  "resolved": { "const": false }
+                },
+                "required": ["blocking", "resolved"]
+              }
+            }
+          },
+          "reviewContext": {
+            "properties": {
+              "surfaces": {
+                "properties": {
+                  "diff": { "const": "complete" },
+                  "commits": { "enum": ["complete", "not-applicable"] },
+                  "discussions": { "enum": ["complete", "not-applicable"] },
+                  "checks": { "enum": ["complete", "not-applicable"] }
+                }
+              }
+            }
+          },
+          "repository": {
+            "type": "object",
+            "required": ["baseSha", "headSha"],
+            "properties": {
+              "baseSha": {
+                "type": "string",
+                "pattern": "^(?:[0-9A-Fa-f]{40}|[0-9A-Fa-f]{64})$"
+              },
+              "headSha": {
+                "type": "string",
+                "pattern": "^(?:[0-9A-Fa-f]{40}|[0-9A-Fa-f]{64})$"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "stageResults": {
+            "contains": {
+              "type": "object",
+              "properties": {
+                "id": { "const": "verify" },
+                "disposition": { "const": "complete" },
+                "gateStatus": { "const": "passed" }
+              },
+              "required": ["id", "disposition", "gateStatus"]
+            }
+          }
+        },
+        "required": ["stageResults"]
+      },
+      "then": {
+        "properties": {
+          "validation": {
+            "minItems": 1,
+            "not": {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "required": { "const": true },
+                  "status": {
+                    "enum": ["failed", "skipped", "unavailable", "not-applicable"]
+                  }
+                },
+                "required": ["required", "status"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": { "const": "complete" },
+          "stage": {
+            "enum": ["implementation", "review", "workflow"]
+          }
+        },
+        "required": ["status", "stage"]
+      },
+      "then": {
+        "properties": {
+          "requirements": {
+            "not": {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "enum": ["unmet", "not-verified", "open"]
+                  }
+                },
+                "required": ["status"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "required": ["reviewContext"] },
+      "then": {
+        "required": ["reviewEvidence"]
+      }
+    },
+    {
+      "if": {
+        "allOf": [
+          {
+            "properties": {
+              "repository": {
+                "properties": {
+                  "provider": { "enum": ["github", "bitbucket"] }
+                },
+                "required": ["provider"]
+              }
+            },
+            "required": ["repository"]
+          },
+          {
+            "properties": {
+              "stageResults": {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "const": "review" },
+                    "disposition": { "const": "complete" },
+                    "gateStatus": { "const": "passed" }
+                  },
+                  "required": ["id", "disposition", "gateStatus"]
+                }
+              }
+            },
+            "required": ["stageResults"]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "repository": {
+            "allOf": [
+              {
+                "if": {
+                  "properties": { "provider": { "const": "github" } },
+                  "required": ["provider"]
+                },
+                "then": {
+                  "required": ["immutableId"],
+                  "properties": {
+                    "immutableId": { "type": "string", "minLength": 1 }
+                  }
+                }
+              }
+            ]
+          },
+          "reviewContext": {
+            "properties": {
+              "subject": {
+                "properties": { "kind": { "const": "pull-request" } }
+              },
+              "surfaces": {
+                "properties": {
+                  "diff": { "const": "complete" },
+                  "commits": { "const": "complete" },
+                  "discussions": { "const": "complete" },
+                  "checks": { "const": "complete" }
+                }
+              }
+            }
+          },
+          "reviewEvidence": {
+            "minItems": 5,
+            "allOf": [
+              {
+                "contains": {
+                  "properties": { "kind": { "const": "pull-request" } },
+                  "required": ["kind"]
+                }
+              },
+              {
+                "contains": {
+                  "properties": { "kind": { "const": "commits" } },
+                  "required": ["kind"]
+                }
+              },
+              {
+                "contains": {
+                  "properties": { "kind": { "const": "diff" } },
+                  "required": ["kind"]
+                }
+              },
+              {
+                "contains": {
+                  "properties": { "kind": { "const": "discussions" } },
+                  "required": ["kind"]
+                }
+              },
+              {
+                "contains": {
+                  "properties": { "kind": { "const": "checks" } },
+                  "required": ["kind"]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "stageResults": {
+            "contains": {
+              "type": "object",
+              "properties": {
+                "id": { "const": "implement" },
+                "disposition": { "const": "complete" },
+                "gateStatus": { "const": "passed" }
+              },
+              "required": ["id", "disposition", "gateStatus"]
+            }
+          }
+        },
+        "required": ["stageResults"]
+      },
+      "then": {
+        "required": ["changes", "repository"],
+        "properties": {
+          "changes": { "minItems": 1 },
+          "artifacts": {
+            "contains": { "$ref": "#/$defs/implementationArtifact" },
+            "minContains": 1,
+            "maxContains": 1
+          },
+          "repository": {
+            "type": "object",
+            "required": ["baseSha", "headSha"],
+            "properties": {
+              "baseSha": {
+                "type": "string",
+                "pattern": "^(?:[0-9A-Fa-f]{40}|[0-9A-Fa-f]{64})$"
+              },
+              "headSha": {
+                "type": "string",
+                "pattern": "^(?:[0-9A-Fa-f]{40}|[0-9A-Fa-f]{64})$"
+              }
+            }
+          },
+          "authorization": {
+            "properties": { "localEdits": { "const": true } },
+            "required": ["localEdits"]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "stageResults": {
+            "contains": {
+              "type": "object",
+              "properties": {
+                "id": { "const": "review" },
+                "disposition": { "const": "complete" },
+                "gateStatus": { "const": "passed" }
+              },
+              "required": ["id", "disposition", "gateStatus"]
+            }
+          }
+        },
+        "required": ["stageResults"]
+      },
+      "then": {
+        "required": ["repository", "findings", "reviewContext"],
+        "properties": {
+          "findings": {
+            "not": {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "blocking": { "const": true },
+                  "resolved": { "const": false }
+                },
+                "required": ["blocking", "resolved"]
+              }
+            }
+          },
+          "reviewContext": {
+            "properties": {
+              "surfaces": {
+                "properties": {
+                  "diff": { "const": "complete" },
+                  "commits": { "enum": ["complete", "not-applicable"] },
+                  "discussions": { "enum": ["complete", "not-applicable"] },
+                  "checks": { "enum": ["complete", "not-applicable"] }
+                }
+              }
+            }
+          },
+          "repository": {
+            "type": "object",
+            "required": ["baseSha", "headSha"],
+            "properties": {
+              "baseSha": {
+                "type": "string",
+                "pattern": "^(?:[0-9A-Fa-f]{40}|[0-9A-Fa-f]{64})$"
+              },
+              "headSha": {
+                "type": "string",
+                "pattern": "^(?:[0-9A-Fa-f]{40}|[0-9A-Fa-f]{64})$"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "stageResults": {
+            "contains": {
+              "type": "object",
+              "properties": {
+                "id": { "const": "capture-learning" },
+                "disposition": { "const": "complete" },
+                "gateStatus": { "const": "passed" }
+              },
+              "required": ["id", "disposition", "gateStatus"]
+            }
+          }
+        },
+        "required": ["stageResults"]
+      },
+      "then": {
+        "properties": {
+          "learning": {
+            "properties": {
+              "status": { "enum": ["none", "captured"] }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "reference": {
+      "anyOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "object", "minProperties": 1 }
+      ]
+    },
+    "reviewEvidence": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "source",
+        "observedAt",
+        "baseSha",
+        "headSha"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "kind": {
+          "enum": ["pull-request", "commits", "diff", "discussions", "checks"]
+        },
+        "source": { "type": "string", "minLength": 1 },
+        "observedAt": { "type": "string", "format": "date-time" },
+        "baseSha": {
+          "type": "string",
+          "pattern": "^(?:[0-9A-Fa-f]{40}|[0-9A-Fa-f]{64})$"
+        },
+        "headSha": {
+          "type": "string",
+          "pattern": "^(?:[0-9A-Fa-f]{40}|[0-9A-Fa-f]{64})$"
+        }
+      },
+      "additionalProperties": true
+    },
+    "implementationArtifact": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "representation",
+        "baseSha",
+        "headSha",
+        "identity",
+        "paths"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "kind": { "const": "implementation-result" },
+        "representation": { "enum": ["commit", "working-tree-diff"] },
+        "baseSha": {
+          "type": "string",
+          "pattern": "^(?:[0-9A-Fa-f]{40}|[0-9A-Fa-f]{64})$"
+        },
+        "headSha": {
+          "type": "string",
+          "pattern": "^(?:[0-9A-Fa-f]{40}|[0-9A-Fa-f]{64})$"
+        },
+        "identity": { "type": "string", "minLength": 1 },
+        "paths": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!/)(?!.*//)(?!.*\/$)(?!.*(?:^|/)\\.\\.?(?:/|$))[^*?\\[\\]\\\\:]+$"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "representation": { "const": "working-tree-diff" } },
+            "required": ["representation"]
+          },
+          "then": {
+            "properties": {
+              "identity": { "pattern": "^sha256:[0-9a-f]{64}$" }
+            }
+          }
+        }
+      ],
+      "additionalProperties": true
+    },
+    "blockingRecord": {
+      "type": "object",
+      "required": ["summary", "blocking"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string", "minLength": 1 },
+        "blocking": { "type": "boolean" }
+      },
+      "additionalProperties": true
+    },
+    "requirement": {
+      "type": "object",
+      "required": ["id", "status"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "status": {
+          "enum": ["met", "unmet", "not-verified", "open", "not-applicable"]
+        },
+        "origin": { "enum": ["explicit", "inferred", "open"] },
+        "summary": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": true
+    },
+    "validation": {
+      "type": "object",
+      "required": [
+        "id",
+        "required",
+        "status",
+        "summary",
+        "command",
+        "workingDirectory",
+        "exitCode",
+        "result"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "required": { "type": "boolean" },
+        "status": {
+          "enum": ["passed", "failed", "skipped", "unavailable", "not-applicable"]
+        },
+        "summary": { "type": "string", "minLength": 1 },
+        "command": {
+          "anyOf": [
+            { "type": "string", "minLength": 1 },
+            { "type": "null" }
+          ]
+        },
+        "workingDirectory": {
+          "anyOf": [
+            { "type": "string", "minLength": 1 },
+            { "type": "null" }
+          ]
+        },
+        "exitCode": {
+          "anyOf": [
+            { "type": "integer" },
+            { "type": "null" }
+          ]
+        },
+        "result": { "type": "string", "minLength": 1 }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "status": { "const": "passed" } },
+            "required": ["status"]
+          },
+          "then": {
+            "properties": {
+              "command": { "type": "string", "minLength": 1 },
+              "workingDirectory": { "type": "string", "minLength": 1 },
+              "exitCode": { "const": 0 }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "status": { "const": "failed" } },
+            "required": ["status"]
+          },
+          "then": {
+            "properties": {
+              "command": { "type": "string", "minLength": 1 },
+              "workingDirectory": { "type": "string", "minLength": 1 },
+              "exitCode": {
+                "type": "integer",
+                "not": { "const": 0 }
+              }
+            }
+          }
+        }
+      ],
+      "additionalProperties": true
+    },
+    "finding": {
+      "type": "object",
+      "required": [
+        "id",
+        "severity",
+        "confidence",
+        "blocking",
+        "resolved",
+        "summary",
+        "impact",
+        "trigger",
+        "headSha",
+        "path",
+        "line",
+        "remediation"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "severity": { "enum": ["P0", "P1", "P2", "P3"] },
+        "confidence": { "enum": ["high", "medium", "low"] },
+        "blocking": { "type": "boolean" },
+        "resolved": { "type": "boolean" },
+        "summary": { "type": "string", "minLength": 1 },
+        "impact": { "type": "string", "minLength": 1 },
+        "trigger": { "type": "string", "minLength": 1 },
+        "headSha": {
+          "type": "string",
+          "pattern": "^(?:[0-9A-Fa-f]{40}|[0-9A-Fa-f]{64})$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*//)(?!.*\/$)(?!.*(?:^|/)\\.\\.?(?:/|$))[^*?\\[\\]\\\\:]+$"
+        },
+        "line": { "type": "integer", "minimum": 1 },
+        "remediation": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": true
+    },
+    "change": {
+      "type": "object",
+      "required": ["path", "summary"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*//)(?!.*\/$)(?!.*(?:^|/)\\.\\.?(?:/|$))[^*?\\[\\]\\\\:]+$"
+        },
+        "requirementIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "findingIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "summary": { "type": "string", "minLength": 1 }
+      },
+      "anyOf": [
+        { "required": ["requirementIds"] },
+        { "required": ["findingIds"] }
+      ],
+      "additionalProperties": true
+    },
+    "stageResult": {
+      "type": "object",
+      "required": ["id", "disposition", "gateStatus", "artifacts", "summary"],
+      "properties": {
+        "id": {
+          "enum": [
+            "resolve-context",
+            "analyze-ticket",
+            "implement",
+            "verify",
+            "review",
+            "capture-learning",
+            "handoff"
+          ]
+        },
+        "disposition": {
+          "enum": ["complete", "partial", "blocked", "not-applicable"]
+        },
+        "gateStatus": {
+          "enum": ["passed", "failed", "unavailable", "not-applicable"]
+        },
+        "artifacts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/reference" }
+        },
+        "summary": { "type": "string", "minLength": 1 }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "disposition": { "const": "complete" },
+            "gateStatus": { "const": "passed" }
+          }
+        },
+        {
+          "properties": {
+            "disposition": { "const": "partial" },
+            "gateStatus": { "const": "failed" }
+          }
+        },
+        {
+          "properties": {
+            "disposition": { "const": "partial" },
+            "gateStatus": { "const": "unavailable" }
+          }
+        },
+        {
+          "properties": {
+            "disposition": { "const": "blocked" },
+            "gateStatus": { "const": "failed" }
+          }
+        },
+        {
+          "properties": {
+            "disposition": { "const": "blocked" },
+            "gateStatus": { "const": "unavailable" }
+          }
+        },
+        {
+          "properties": {
+            "disposition": { "const": "not-applicable" },
+            "gateStatus": { "const": "not-applicable" }
+          }
+        }
+      ],
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
 }
